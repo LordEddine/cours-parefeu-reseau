@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours Pare-feu Windows - Collège de Maisonneuve</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://www.cmaisonneuve.qc.ca/wp-content/themes/flavor-developer-developer/images/logo.svg" alt="Collège de Maisonneuve" class="logo">
+            <h2>Pare-feu Windows</h2>
+            <p class="subtitle">Systèmes d'exploitation</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+            <span class="progress-text" id="progressText">0% complété</span>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active" data-section="intro">
+                <i class="fas fa-home"></i>
+                <span>Introduction</span>
+            </li>
+            <li class="nav-item" data-section="types">
+                <i class="fas fa-layer-group"></i>
+                <span>Types de pare-feux</span>
+            </li>
+            <li class="nav-item" data-section="windows">
+                <i class="fab fa-windows"></i>
+                <span>Pare-feu Windows</span>
+            </li>
+            <li class="nav-item" data-section="config-gui">
+                <i class="fas fa-desktop"></i>
+                <span>Configuration GUI</span>
+            </li>
+            <li class="nav-item" data-section="config-cli">
+                <i class="fas fa-terminal"></i>
+                <span>Configuration depuis WSL</span>
+            </li>
+            <li class="nav-item" data-section="scripts">
+                <i class="fas fa-code"></i>
+                <span>Scripts de test</span>
+            </li>
+            <li class="nav-item" data-section="wireshark">
+                <i class="fas fa-network-wired"></i>
+                <span>Analyse Wireshark</span>
+            </li>
+            <li class="nav-item" data-section="securite">
+                <i class="fas fa-shield-alt"></i>
+                <span>Sécurité des données</span>
+            </li>
+            <li class="nav-item" data-section="tp">
+                <i class="fas fa-flask"></i>
+                <span>Travaux pratiques</span>
+            </li>
+            <li class="nav-item" data-section="quiz">
+                <i class="fas fa-question-circle"></i>
+                <span>Quiz final</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+                <span>Mode sombre</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Toggle Sidebar Button -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        
+        <!-- Section: Introduction -->
+        <section class="content-section active" id="intro">
+            <div class="section-header">
+                <h1><i class="fas fa-shield-alt"></i> Cours : Pare-feu Windows et Sécurité des Données</h1>
+                <div class="course-info">
+                    <span class="badge"><i class="fas fa-clock"></i> 3 heures</span>
+                    <span class="badge"><i class="fas fa-graduation-cap"></i> Systèmes d'exploitation</span>
+                    <span class="badge"><i class="fas fa-university"></i> Collège de Maisonneuve</span>
+                </div>
+            </div>
+
+            <div class="card highlight-card">
+                <h3><i class="fas fa-bullseye"></i> Objectifs du cours</h3>
+                <ul class="objectives-list">
+                    <li><i class="fas fa-check"></i> Comprendre le fonctionnement des pare-feux</li>
+                    <li><i class="fas fa-check"></i> Configurer le pare-feu Windows Defender</li>
+                    <li><i class="fas fa-check"></i> Maîtriser PowerShell et Netsh pour la gestion du pare-feu</li>
+                    <li><i class="fas fa-check"></i> Analyser le trafic réseau avec Wireshark</li>
+                    <li><i class="fas fa-check"></i> Sécuriser les données avec BitLocker et EFS</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-book"></i> Prérequis</h3>
+                <div class="prerequisites-grid">
+                    <div class="prereq-item">
+                        <i class="fas fa-network-wired"></i>
+                        <span>Protocoles réseau (ARP, ICMP, DNS)</span>
+                    </div>
+                    <div class="prereq-item">
+                        <i class="fas fa-eye"></i>
+                        <span>Wireshark</span>
+                    </div>
+                    <div class="prereq-item">
+                        <i class="fas fa-terminal"></i>
+                        <span>Scripts Bash</span>
+                    </div>
+                    <div class="prereq-item">
+                        <i class="fab fa-linux"></i>
+                        <span>WSL (Windows Subsystem for Linux)</span>
+                    </div>
+                </div>
+                <div class="environment-info" style="margin-top: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: 8px; border-left: 4px solid var(--primary);">
+                    <p><strong><i class="fas fa-laptop-code"></i> Environnement :</strong> Windows avec WSL (Ubuntu)</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-question-circle"></i> Qu'est-ce qu'un pare-feu ?</h3>
+                <p>Un <strong>pare-feu</strong> (firewall) est un système de sécurité réseau qui surveille et contrôle le trafic réseau entrant et sortant selon des règles de sécurité prédéfinies.</p>
+                
+                <div class="interactive-diagram" id="firewallDiagram">
+                    <!-- Live Stats Dashboard -->
+                    <div class="fw-live-stats">
+                        <div class="stat-card allowed">
+                            <i class="fas fa-check-circle"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statAllowed">0</span>
+                                <span class="stat-label">Autorisés</span>
+                            </div>
+                        </div>
+                        <div class="stat-card blocked">
+                            <i class="fas fa-ban"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statBlocked">0</span>
+                                <span class="stat-label">Bloqués</span>
+                            </div>
+                        </div>
+                        <div class="stat-card total">
+                            <i class="fas fa-exchange-alt"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statTotal">0</span>
+                                <span class="stat-label">Total</span>
+                            </div>
+                        </div>
+                        <div class="stat-card threats">
+                            <i class="fas fa-skull-crossbones"></i>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statThreats">0</span>
+                                <span class="stat-label">Menaces</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Animation Container -->
+                    <div class="fw-animation-container">
+                        <!-- Internet Zone (Sources) -->
+                        <div class="fw-zone internet-zone">
+                            <div class="zone-header">
+                                <i class="fas fa-globe"></i>
+                                <span>INTERNET</span>
+                            </div>
+                            <div class="incoming-sources" id="incomingSources">
+                                <div class="source-item" data-type="web">
+                                    <i class="fas fa-browser"></i>
+                                    <span>Web</span>
+                                </div>
+                                <div class="source-item" data-type="email">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>Email</span>
+                                </div>
+                                <div class="source-item" data-type="hacker">
+                                    <i class="fas fa-user-secret"></i>
+                                    <span>Attaque</span>
+                                </div>
+                                <div class="source-item" data-type="dns">
+                                    <i class="fas fa-server"></i>
+                                    <span>DNS</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Packets Flow Area -->
+                        <div class="fw-flow-area" id="flowArea">
+                            <div class="flow-packets" id="flowPackets"></div>
+                        </div>
+
+                        <!-- Firewall Core -->
+                        <div class="fw-firewall-core" id="firewallCore">
+                            <div class="firewall-shield">
+                                <i class="fas fa-shield-alt"></i>
+                                <span class="shield-pulse"></span>
+                            </div>
+                            <div class="firewall-title">PARE-FEU</div>
+                            <div class="firewall-status">
+                                <span class="status-dot active"></span>
+                                <span>Actif</span>
+                            </div>
+                            <div class="active-rules" id="activeRules">
+                                <div class="rule-item allow"><i class="fas fa-check"></i> TCP/80 (HTTP)</div>
+                                <div class="rule-item allow"><i class="fas fa-check"></i> TCP/443 (HTTPS)</div>
+                                <div class="rule-item allow"><i class="fas fa-check"></i> UDP/53 (DNS)</div>
+                                <div class="rule-item block"><i class="fas fa-times"></i> TCP/23 (Telnet)</div>
+                                <div class="rule-item block"><i class="fas fa-times"></i> TCP/445 (SMB)</div>
+                            </div>
+                        </div>
+
+                        <!-- More Packets Flow -->
+                        <div class="fw-flow-area" id="flowAreaOut">
+                            <div class="flow-packets" id="flowPacketsOut"></div>
+                        </div>
+
+                        <!-- Protected Zone -->
+                        <div class="fw-zone protected-zone">
+                            <div class="zone-header">
+                                <i class="fas fa-laptop-house"></i>
+                                <span>RÉSEAU PROTÉGÉ</span>
+                            </div>
+                            <div class="protected-devices">
+                                <div class="device-item">
+                                    <i class="fas fa-laptop"></i>
+                                    <span>PC</span>
+                                </div>
+                                <div class="device-item">
+                                    <i class="fas fa-server"></i>
+                                    <span>Serveur</span>
+                                </div>
+                                <div class="device-item">
+                                    <i class="fas fa-database"></i>
+                                    <span>Base données</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Packet Log -->
+                    <div class="fw-packet-log">
+                        <div class="log-header">
+                            <i class="fas fa-list"></i>
+                            <span>Journal en temps réel</span>
+                            <button class="btn btn-sm" onclick="clearPacketLog()">
+                                <i class="fas fa-trash"></i> Effacer
+                            </button>
+                        </div>
+                        <div class="log-entries" id="packetLog">
+                            <div class="log-entry info">
+                                <span class="log-time">--:--:--</span>
+                                <span class="log-msg">En attente de trafic...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="fw-controls">
+                        <button class="btn btn-success" onclick="startFirewallDemo()">
+                            <i class="fas fa-play"></i> Démarrer simulation
+                        </button>
+                        <button class="btn btn-danger" onclick="stopFirewallDemo()">
+                            <i class="fas fa-stop"></i> Arrêter
+                        </button>
+                        <button class="btn btn-primary" onclick="sendSinglePacket('allow')">
+                            <i class="fas fa-paper-plane"></i> Paquet autorisé
+                        </button>
+                        <button class="btn btn-warning" onclick="sendSinglePacket('block')">
+                            <i class="fas fa-ban"></i> Paquet bloqué
+                        </button>
+                        <button class="btn btn-secondary" onclick="simulateAttack()">
+                            <i class="fas fa-skull"></i> Simuler attaque
+                        </button>
+                    </div>
+
+                    <!-- Speed Control -->
+                    <div class="fw-speed-control">
+                        <label><i class="fas fa-tachometer-alt"></i> Vitesse :</label>
+                        <input type="range" id="simSpeed" min="1" max="10" value="5" oninput="updateSimSpeed(this.value)">
+                        <span id="speedValue">5x</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-filter"></i> Critères de filtrage</h3>
+                <div class="filter-criteria-interactive">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Critère</th>
+                                <th>Description</th>
+                                <th>Exemple</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="hoverable" data-tooltip="L'adresse de l'expéditeur du paquet">
+                                <td><strong>Adresse IP source</strong></td>
+                                <td>D'où vient le paquet</td>
+                                <td><code>192.168.1.100</code></td>
+                            </tr>
+                            <tr class="hoverable" data-tooltip="L'adresse du destinataire du paquet">
+                                <td><strong>Adresse IP destination</strong></td>
+                                <td>Où va le paquet</td>
+                                <td><code>8.8.8.8</code></td>
+                            </tr>
+                            <tr class="hoverable" data-tooltip="Le port utilisé par l'application qui envoie">
+                                <td><strong>Port source</strong></td>
+                                <td>Port de l'application émettrice</td>
+                                <td><code>54321</code></td>
+                            </tr>
+                            <tr class="hoverable" data-tooltip="Le port du service demandé">
+                                <td><strong>Port destination</strong></td>
+                                <td>Port du service demandé</td>
+                                <td><code>80, 443, 22</code></td>
+                            </tr>
+                            <tr class="hoverable" data-tooltip="Le protocole de transport utilisé">
+                                <td><strong>Protocole</strong></td>
+                                <td>Type de communication</td>
+                                <td><code>TCP, UDP, ICMP</code></td>
+                            </tr>
+                            <tr class="hoverable" data-tooltip="La direction du trafic">
+                                <td><strong>Direction</strong></td>
+                                <td>Sens du trafic</td>
+                                <td><code>Entrant/Sortant</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" disabled>
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('types')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Types de pare-feux -->
+        <section class="content-section" id="types">
+            <div class="section-header">
+                <h1><i class="fas fa-layer-group"></i> Types de pare-feux</h1>
+            </div>
+
+            <div class="firewall-types-grid">
+                <div class="type-card" data-type="packet">
+                    <div class="type-icon">
+                        <i class="fas fa-filter"></i>
+                    </div>
+                    <h3>Filtrage de paquets</h3>
+                    <p>Examine les en-têtes des paquets (IP, port, protocole)</p>
+                    <div class="type-details">
+                        <span class="pro"><i class="fas fa-plus"></i> Rapide</span>
+                        <span class="pro"><i class="fas fa-plus"></i> Simple</span>
+                        <span class="con"><i class="fas fa-minus"></i> Basique</span>
+                    </div>
+                    <button class="btn btn-sm" onclick="showTypeDetails('packet')">En savoir plus</button>
+                </div>
+
+                <div class="type-card" data-type="stateful">
+                    <div class="type-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h3>Pare-feu à état</h3>
+                    <p>Suit l'état des connexions actives</p>
+                    <div class="type-details">
+                        <span class="pro"><i class="fas fa-plus"></i> Sécurisé</span>
+                        <span class="pro"><i class="fas fa-plus"></i> Contextuel</span>
+                        <span class="con"><i class="fas fa-minus"></i> Plus lent</span>
+                    </div>
+                    <button class="btn btn-sm" onclick="showTypeDetails('stateful')">En savoir plus</button>
+                </div>
+
+                <div class="type-card" data-type="application">
+                    <div class="type-icon">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                    <h3>Pare-feu applicatif</h3>
+                    <p>Inspecte le contenu des paquets (couche 7)</p>
+                    <div class="type-details">
+                        <span class="pro"><i class="fas fa-plus"></i> Très sécurisé</span>
+                        <span class="pro"><i class="fas fa-plus"></i> Détaillé</span>
+                        <span class="con"><i class="fas fa-minus"></i> Ressources</span>
+                    </div>
+                    <button class="btn btn-sm" onclick="showTypeDetails('application')">En savoir plus</button>
+                </div>
+
+                <div class="type-card" data-type="ngfw">
+                    <div class="type-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3>Nouvelle génération (NGFW)</h3>
+                    <p>Combine toutes les fonctionnalités + IDS/IPS</p>
+                    <div class="type-details">
+                        <span class="pro"><i class="fas fa-plus"></i> Complet</span>
+                        <span class="pro"><i class="fas fa-plus"></i> IDS/IPS</span>
+                        <span class="con"><i class="fas fa-minus"></i> Coûteux</span>
+                    </div>
+                    <button class="btn btn-sm" onclick="showTypeDetails('ngfw')">En savoir plus</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-ethernet"></i> Ports courants à connaître</h3>
+                <p>Chaque port représente une "porte" vers un service. Certains ports sont plus risqués que d'autres selon leur usage et les vulnérabilités connues.</p>
+                
+                <div class="port-legend">
+                    <span class="legend-item safe"><i class="fas fa-shield-alt"></i> Sécurisé (chiffré)</span>
+                    <span class="legend-item warning"><i class="fas fa-exclamation-triangle"></i> À surveiller</span>
+                    <span class="legend-item danger"><i class="fas fa-skull-crossbones"></i> Dangereux</span>
+                </div>
+
+                <div class="ports-interactive">
+                    <div class="port-search">
+                        <input type="text" id="portSearch" placeholder="Rechercher un port ou service..." oninput="filterPorts()">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    
+                    <div class="ports-detailed-grid" id="portsGrid">
+                        
+                        <!-- FTP -->
+                        <div class="port-card-detailed warning" data-port="20-21" data-service="ftp">
+                            <div class="port-header">
+                                <span class="port-number">20-21</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security warning"><i class="fas fa-exclamation-triangle"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">FTP <small>(File Transfer Protocol)</small></h4>
+                                <p class="port-desc">Transfert de fichiers entre ordinateurs</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Mise à jour de sites web</li>
+                                            <li>Transfert de fichiers volumineux</li>
+                                            <li>Sauvegarde distante</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces :</strong>
+                                        <ul>
+                                            <li>🔓 Mots de passe en clair (non chiffré)</li>
+                                            <li>🎯 Attaques par force brute</li>
+                                            <li>📡 Interception de données (sniffing)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <span><strong>Recommandation :</strong> Utiliser SFTP (port 22) ou FTPS à la place</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SSH -->
+                        <div class="port-card-detailed safe" data-port="22" data-service="ssh">
+                            <div class="port-header">
+                                <span class="port-number">22</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security safe"><i class="fas fa-lock"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">SSH <small>(Secure Shell)</small></h4>
+                                <p class="port-desc">Accès distant sécurisé et chiffré</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Administration de serveurs Linux</li>
+                                            <li>Transfert sécurisé (SFTP, SCP)</li>
+                                            <li>Tunnels chiffrés (VPN léger)</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces potentielles :</strong>
+                                        <ul>
+                                            <li>🔑 Attaques par force brute sur login</li>
+                                            <li>🎯 Exploitation de clés faibles</li>
+                                            <li>🚪 Accès non autorisé si mal configuré</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation safe">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span><strong>Bonnes pratiques :</strong> Utiliser des clés SSH, désactiver root login, fail2ban</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Telnet -->
+                        <div class="port-card-detailed danger" data-port="23" data-service="telnet">
+                            <div class="port-header">
+                                <span class="port-number">23</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security danger"><i class="fas fa-skull-crossbones"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">Telnet <small>(Teletype Network)</small></h4>
+                                <p class="port-desc">Accès distant NON sécurisé (obsolète)</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages (déconseillés) :</strong>
+                                        <ul>
+                                            <li>Test de connectivité réseau</li>
+                                            <li>Équipements anciens</li>
+                                            <li>Diagnostic réseau basique</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-biohazard"></i> DANGERS MAJEURS :</strong>
+                                        <ul>
+                                            <li>💀 TOUT en clair (mots de passe visibles)</li>
+                                            <li>🎭 Usurpation d'identité facile</li>
+                                            <li>🤖 Cible #1 des botnets (Mirai)</li>
+                                            <li>🔓 Aucun chiffrement</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation danger">
+                                    <i class="fas fa-ban"></i>
+                                    <span><strong>BLOQUER ABSOLUMENT !</strong> Utiliser SSH à la place. Telnet = porte ouverte aux hackers.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SMTP -->
+                        <div class="port-card-detailed warning" data-port="25" data-service="smtp">
+                            <div class="port-header">
+                                <span class="port-number">25</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security warning"><i class="fas fa-exclamation-triangle"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">SMTP <small>(Simple Mail Transfer Protocol)</small></h4>
+                                <p class="port-desc">Envoi d'emails entre serveurs</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Envoi d'emails</li>
+                                            <li>Communication serveur-serveur</li>
+                                            <li>Notifications automatiques</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces :</strong>
+                                        <ul>
+                                            <li>📧 Spam et phishing</li>
+                                            <li>🎭 Usurpation d'expéditeur (spoofing)</li>
+                                            <li>🔓 Souvent non chiffré</li>
+                                            <li>📤 Relais ouvert = blacklist</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <span><strong>Recommandation :</strong> Utiliser port 587 (submission) avec TLS, configurer SPF/DKIM</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DNS -->
+                        <div class="port-card-detailed safe" data-port="53" data-service="dns">
+                            <div class="port-header">
+                                <span class="port-number">53</span>
+                                <span class="port-protocol">TCP/UDP</span>
+                                <span class="port-security safe"><i class="fas fa-check-circle"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">DNS <small>(Domain Name System)</small></h4>
+                                <p class="port-desc">Résolution de noms de domaine en IP</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Navigation web (google.com → IP)</li>
+                                            <li>Email (MX records)</li>
+                                            <li>Tous les services Internet</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces :</strong>
+                                        <ul>
+                                            <li>🎯 DNS Spoofing/Poisoning</li>
+                                            <li>🌊 Attaques DDoS par amplification</li>
+                                            <li>🕵️ Exfiltration de données (DNS tunneling)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation safe">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span><strong>Protection :</strong> Utiliser DNSSEC, DNS over HTTPS (DoH), ou DNS over TLS</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HTTP -->
+                        <div class="port-card-detailed warning" data-port="80" data-service="http">
+                            <div class="port-header">
+                                <span class="port-number">80</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security warning"><i class="fas fa-exclamation-triangle"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">HTTP <small>(HyperText Transfer Protocol)</small></h4>
+                                <p class="port-desc">Navigation web NON chiffrée</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Sites web publics (en déclin)</li>
+                                            <li>Redirection vers HTTPS</li>
+                                            <li>Services internes non sensibles</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces :</strong>
+                                        <ul>
+                                            <li>👁️ Données visibles en clair</li>
+                                            <li>🎭 Attaques Man-in-the-Middle</li>
+                                            <li>💉 Injection de contenu malveillant</li>
+                                            <li>🍪 Vol de cookies de session</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <span><strong>Recommandation :</strong> Toujours rediriger vers HTTPS (port 443)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HTTPS -->
+                        <div class="port-card-detailed safe" data-port="443" data-service="https">
+                            <div class="port-header">
+                                <span class="port-number">443</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security safe"><i class="fas fa-lock"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">HTTPS <small>(HTTP Secure / TLS)</small></h4>
+                                <p class="port-desc">Navigation web CHIFFRÉE et sécurisée</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Tous les sites web modernes</li>
+                                            <li>Transactions bancaires</li>
+                                            <li>APIs sécurisées</li>
+                                            <li>Authentification</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces résiduelles :</strong>
+                                        <ul>
+                                            <li>📜 Certificats expirés/frauduleux</li>
+                                            <li>🔓 Anciennes versions TLS (1.0, 1.1)</li>
+                                            <li>🎭 Phishing sur sites HTTPS</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation safe">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span><strong>Standard actuel :</strong> TLS 1.3 recommandé, certificats Let's Encrypt gratuits</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SMB -->
+                        <div class="port-card-detailed danger" data-port="445" data-service="smb">
+                            <div class="port-header">
+                                <span class="port-number">445</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security danger"><i class="fas fa-skull-crossbones"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">SMB <small>(Server Message Block)</small></h4>
+                                <p class="port-desc">Partage de fichiers Windows</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Partage de fichiers en réseau local</li>
+                                            <li>Imprimantes partagées</li>
+                                            <li>Active Directory</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-biohazard"></i> DANGERS CRITIQUES :</strong>
+                                        <ul>
+                                            <li>💀 <strong>WannaCry (2017)</strong> - 200 000 PC infectés</li>
+                                            <li>💀 <strong>NotPetya (2017)</strong> - $10 milliards de dégâts</li>
+                                            <li>💀 <strong>EternalBlue</strong> - Exploit NSA</li>
+                                            <li>🔓 Propagation de ransomwares</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation danger">
+                                    <i class="fas fa-ban"></i>
+                                    <span><strong>BLOQUER depuis Internet !</strong> SMB = cible #1 des ransomwares. Utiliser uniquement en réseau local.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RDP -->
+                        <div class="port-card-detailed danger" data-port="3389" data-service="rdp">
+                            <div class="port-header">
+                                <span class="port-number">3389</span>
+                                <span class="port-protocol">TCP/UDP</span>
+                                <span class="port-security danger"><i class="fas fa-skull-crossbones"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">RDP <small>(Remote Desktop Protocol)</small></h4>
+                                <p class="port-desc">Bureau à distance Windows</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Administration à distance</li>
+                                            <li>Télétravail</li>
+                                            <li>Support technique</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-biohazard"></i> DANGERS CRITIQUES :</strong>
+                                        <ul>
+                                            <li>🔑 Attaques par force brute massives</li>
+                                            <li>💀 <strong>BlueKeep (CVE-2019-0708)</strong></li>
+                                            <li>🎯 Vecteur #1 des ransomwares en 2020-2024</li>
+                                            <li>💰 Accès vendus sur le dark web</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation danger">
+                                    <i class="fas fa-ban"></i>
+                                    <span><strong>JAMAIS exposé sur Internet !</strong> Utiliser un VPN ou Azure Bastion. 91% des attaques ransomware utilisent RDP.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MySQL -->
+                        <div class="port-card-detailed warning" data-port="3306" data-service="mysql">
+                            <div class="port-header">
+                                <span class="port-number">3306</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security warning"><i class="fas fa-database"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">MySQL/MariaDB <small>(Base de données)</small></h4>
+                                <p class="port-desc">Système de gestion de base de données</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Applications web (WordPress, etc.)</li>
+                                            <li>Stockage de données</li>
+                                            <li>Backend d'applications</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces :</strong>
+                                        <ul>
+                                            <li>💉 Injection SQL</li>
+                                            <li>🔑 Comptes par défaut (root sans mdp)</li>
+                                            <li>📤 Vol de données massif</li>
+                                            <li>💰 Ransomware sur bases de données</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <span><strong>Protection :</strong> Jamais exposé sur Internet, bind sur 127.0.0.1, mots de passe forts</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PostgreSQL -->
+                        <div class="port-card-detailed warning" data-port="5432" data-service="postgresql">
+                            <div class="port-header">
+                                <span class="port-number">5432</span>
+                                <span class="port-protocol">TCP</span>
+                                <span class="port-security warning"><i class="fas fa-database"></i></span>
+                            </div>
+                            <div class="port-body">
+                                <h4 class="port-service">PostgreSQL <small>(Base de données)</small></h4>
+                                <p class="port-desc">SGBD relationnel avancé</p>
+                                <div class="port-details">
+                                    <div class="port-usage">
+                                        <strong><i class="fas fa-check-circle"></i> Usages légitimes :</strong>
+                                        <ul>
+                                            <li>Applications d'entreprise</li>
+                                            <li>Data warehousing</li>
+                                            <li>Applications géospatiales (PostGIS)</li>
+                                        </ul>
+                                    </div>
+                                    <div class="port-threats">
+                                        <strong><i class="fas fa-skull"></i> Menaces :</strong>
+                                        <ul>
+                                            <li>🔑 Authentification faible</li>
+                                            <li>📤 Exfiltration de données</li>
+                                            <li>⚡ Exécution de code via extensions</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="port-recommendation">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <span><strong>Protection :</strong> Configurer pg_hba.conf, SSL obligatoire, pas d'accès distant</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini Quiz -->
+            <div class="card quiz-card">
+                <h3><i class="fas fa-question-circle"></i> Mini Quiz</h3>
+                <div class="mini-quiz" id="miniQuiz1">
+                    <p class="quiz-question">Quel type de pare-feu suit l'état des connexions actives ?</p>
+                    <div class="quiz-options">
+                        <button class="quiz-option" onclick="checkMiniQuiz(this, false)">Filtrage de paquets</button>
+                        <button class="quiz-option" onclick="checkMiniQuiz(this, true)">Pare-feu à état</button>
+                        <button class="quiz-option" onclick="checkMiniQuiz(this, false)">Pare-feu applicatif</button>
+                        <button class="quiz-option" onclick="checkMiniQuiz(this, false)">NGFW</button>
+                    </div>
+                    <div class="quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('intro')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('windows')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Pare-feu Windows -->
+        <section class="content-section" id="windows">
+            <div class="section-header">
+                <h1><i class="fab fa-windows"></i> Le Pare-feu Windows Defender</h1>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-building"></i> Architecture WFP</h3>
+                <p>Le pare-feu Windows Defender est un <strong>pare-feu à état</strong> intégré à Windows depuis Windows XP SP2. Il utilise le <strong>Windows Filtering Platform (WFP)</strong> pour intercepter les paquets réseau.</p>
+                
+                <div class="architecture-diagram">
+                    <div class="arch-layer" data-layer="apps">
+                        <i class="fas fa-window-maximize"></i>
+                        <span>Applications</span>
+                    </div>
+                    <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+                    <div class="arch-layer wfp" data-layer="wfp">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Windows Filtering Platform</span>
+                        <div class="wfp-components">
+                            <div class="wfp-component">
+                                <i class="fas fa-list"></i>
+                                <small>Règles de filtrage</small>
+                            </div>
+                            <div class="wfp-component">
+                                <i class="fas fa-tags"></i>
+                                <small>Classification paquets</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+                    <div class="arch-layer" data-layer="ndis">
+                        <i class="fas fa-microchip"></i>
+                        <span>Pilotes réseau (NDIS)</span>
+                    </div>
+                    <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+                    <div class="arch-layer" data-layer="nic">
+                        <i class="fas fa-ethernet"></i>
+                        <span>Carte réseau</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-network-wired"></i> Les trois profils de réseau</h3>
+                <div class="profiles-container">
+                    <div class="profile-card" onclick="selectProfile('domain')">
+                        <div class="profile-icon domain">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h4>Domaine</h4>
+                        <p>Réseau d'entreprise avec Active Directory</p>
+                        <div class="profile-settings">
+                            <span class="setting enabled"><i class="fas fa-check"></i> Partage</span>
+                            <span class="setting enabled"><i class="fas fa-check"></i> Découverte</span>
+                            <span class="setting enabled"><i class="fas fa-check"></i> RDP</span>
+                        </div>
+                        <div class="security-level medium">Sécurité: Moyenne</div>
+                    </div>
+
+                    <div class="profile-card" onclick="selectProfile('private')">
+                        <div class="profile-icon private">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h4>Privé</h4>
+                        <p>Réseau domestique ou de confiance</p>
+                        <div class="profile-settings">
+                            <span class="setting enabled"><i class="fas fa-check"></i> Partage</span>
+                            <span class="setting enabled"><i class="fas fa-check"></i> Découverte</span>
+                            <span class="setting warning"><i class="fas fa-cog"></i> RDP (Config)</span>
+                        </div>
+                        <div class="security-level medium">Sécurité: Moyenne</div>
+                    </div>
+
+                    <div class="profile-card" onclick="selectProfile('public')">
+                        <div class="profile-icon public">
+                            <i class="fas fa-coffee"></i>
+                        </div>
+                        <h4>Public</h4>
+                        <p>Réseau public (café, aéroport)</p>
+                        <div class="profile-settings">
+                            <span class="setting disabled"><i class="fas fa-times"></i> Partage</span>
+                            <span class="setting disabled"><i class="fas fa-times"></i> Découverte</span>
+                            <span class="setting disabled"><i class="fas fa-times"></i> RDP</span>
+                        </div>
+                        <div class="security-level high">Sécurité: Élevée</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-arrows-alt-h"></i> Types de règles</h3>
+                <div class="rules-demo">
+                    <div class="rule-type inbound">
+                        <div class="rule-header">
+                            <i class="fas fa-arrow-right"></i>
+                            <h4>Règles entrantes (Inbound)</h4>
+                        </div>
+                        <p>Contrôlent le trafic qui <strong>arrive</strong> vers votre ordinateur</p>
+                        <div class="rule-example">
+                            <code>Internet → Votre PC</code>
+                        </div>
+                    </div>
+
+                    <div class="rule-type outbound">
+                        <div class="rule-header">
+                            <i class="fas fa-arrow-left"></i>
+                            <h4>Règles sortantes (Outbound)</h4>
+                        </div>
+                        <p>Contrôlent le trafic qui <strong>part</strong> de votre ordinateur</p>
+                        <div class="rule-example">
+                            <code>Votre PC → Internet</code>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="mt-4">Actions possibles</h4>
+                <div class="actions-grid">
+                    <div class="action-item allow">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Autoriser (Allow)</span>
+                        <small>Le trafic est accepté</small>
+                    </div>
+                    <div class="action-item block">
+                        <i class="fas fa-ban"></i>
+                        <span>Bloquer (Block)</span>
+                        <small>Le trafic est rejeté</small>
+                    </div>
+                    <div class="action-item secure">
+                        <i class="fas fa-lock"></i>
+                        <span>Autoriser si sécurisé</span>
+                        <small>Nécessite IPSec</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulateur de règles -->
+            <div class="card">
+                <h3><i class="fas fa-gamepad"></i> Simulateur de règles</h3>
+                <div class="rule-simulator">
+                    <div class="simulator-config">
+                        <div class="config-group">
+                            <label>Direction</label>
+                            <select id="simDirection">
+                                <option value="inbound">Entrant</option>
+                                <option value="outbound">Sortant</option>
+                            </select>
+                        </div>
+                        <div class="config-group">
+                            <label>Port</label>
+                            <input type="number" id="simPort" value="80" min="1" max="65535">
+                        </div>
+                        <div class="config-group">
+                            <label>Protocole</label>
+                            <select id="simProtocol">
+                                <option value="TCP">TCP</option>
+                                <option value="UDP">UDP</option>
+                                <option value="ICMP">ICMP</option>
+                            </select>
+                        </div>
+                        <div class="config-group">
+                            <label>Action</label>
+                            <select id="simAction">
+                                <option value="allow">Autoriser</option>
+                                <option value="block">Bloquer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="simulateRule()">
+                        <i class="fas fa-play"></i> Simuler
+                    </button>
+                    <div class="simulator-result" id="simulatorResult"></div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('types')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('config-gui')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Configuration GUI -->
+        <section class="content-section" id="config-gui">
+            <div class="section-header">
+                <h1><i class="fas fa-desktop"></i> Configuration via l'interface graphique</h1>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-door-open"></i> Accéder au pare-feu</h3>
+                <div class="access-methods">
+                    <div class="method-card" onclick="copyToClipboard('wf.msc')">
+                        <div class="method-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h4>Console avancée</h4>
+                        <code>wf.msc</code>
+                        <span class="copy-hint"><i class="fas fa-copy"></i> Cliquez pour copier</span>
+                    </div>
+
+                    <div class="method-card" onclick="copyToClipboard('firewall.cpl')">
+                        <div class="method-icon">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <h4>Interface basique</h4>
+                        <code>firewall.cpl</code>
+                        <span class="copy-hint"><i class="fas fa-copy"></i> Cliquez pour copier</span>
+                    </div>
+
+                    <div class="method-card">
+                        <div class="method-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4>Paramètres Windows</h4>
+                        <small>Paramètres → Confidentialité et sécurité → Sécurité Windows</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-balance-scale"></i> Interface de base vs Interface avancée</h3>
+                <div class="comparison-table">
+                    <div class="comparison-column basic">
+                        <h4><i class="fas fa-sliders-h"></i> Interface de base (firewall.cpl)</h4>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Activer/Désactiver le pare-feu</li>
+                            <li><i class="fas fa-check"></i> Autoriser une application</li>
+                            <li><i class="fas fa-check"></i> Paramètres de notification</li>
+                            <li><i class="fas fa-check"></i> Restaurer les paramètres par défaut</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-column advanced">
+                        <h4><i class="fas fa-cogs"></i> Interface avancée (wf.msc)</h4>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Règles entrantes détaillées</li>
+                            <li><i class="fas fa-check"></i> Règles sortantes détaillées</li>
+                            <li><i class="fas fa-check"></i> Règles de sécurité de connexion (IPSec)</li>
+                            <li><i class="fas fa-check"></i> Surveillance et journalisation</li>
+                            <li><i class="fas fa-check"></i> Importation/Exportation de règles</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-plus-circle"></i> Créer une règle (étape par étape)</h3>
+                <div class="steps-wizard" id="ruleWizard">
+                    <div class="wizard-progress">
+                        <div class="step active" data-step="1">1</div>
+                        <div class="step" data-step="2">2</div>
+                        <div class="step" data-step="3">3</div>
+                        <div class="step" data-step="4">4</div>
+                        <div class="step" data-step="5">5</div>
+                    </div>
+                    <div class="wizard-content">
+                        <div class="wizard-step active" data-step="1">
+                            <h4>Étape 1 : Type de règle</h4>
+                            <p>Clic droit sur "Règles de trafic entrant" → "Nouvelle règle..."</p>
+                            <p>Sélectionnez : <strong>Personnalisée</strong></p>
+                        </div>
+                        <div class="wizard-step" data-step="2">
+                            <h4>Étape 2 : Programme</h4>
+                            <p>Sélectionnez : <strong>Tous les programmes</strong></p>
+                        </div>
+                        <div class="wizard-step" data-step="3">
+                            <h4>Étape 3 : Protocole et ports</h4>
+                            <p>Protocole : <strong>ICMPv4</strong></p>
+                            <p>Paramètres ICMP : Types spécifiques → <strong>Echo Request</strong></p>
+                        </div>
+                        <div class="wizard-step" data-step="4">
+                            <h4>Étape 4 : Étendue</h4>
+                            <p>Adresses IP locales et distantes : <strong>Toutes les adresses IP</strong></p>
+                        </div>
+                        <div class="wizard-step" data-step="5">
+                            <h4>Étape 5 : Action et profils</h4>
+                            <p>Action : <strong>Bloquer la connexion</strong></p>
+                            <p>Profils : Cocher tous (Domaine, Privé, Public)</p>
+                            <p>Nom : <strong>"Bloquer Ping ICMP"</strong></p>
+                        </div>
+                    </div>
+                    <div class="wizard-nav">
+                        <button class="btn btn-secondary" onclick="wizardPrev()" id="wizardPrevBtn" disabled>
+                            <i class="fas fa-arrow-left"></i> Précédent
+                        </button>
+                        <button class="btn btn-primary" onclick="wizardNext()" id="wizardNextBtn">
+                            Suivant <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-file-alt"></i> Journalisation du pare-feu</h3>
+                <div class="log-info">
+                    <div class="log-path">
+                        <i class="fas fa-folder"></i>
+                        <code>%systemroot%\system32\LogFiles\Firewall\pfirewall.log</code>
+                        <button class="btn btn-sm" onclick="copyToClipboard('%systemroot%\\system32\\LogFiles\\Firewall\\pfirewall.log')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="log-example">
+                        <h4>Format du journal :</h4>
+                        <pre><code>#Fields: date time action protocol src-ip dst-ip src-port dst-port...
+
+2024-01-15 10:30:45 <span class="log-drop">DROP</span> TCP 192.168.1.50 192.168.1.100 54321 445
+2024-01-15 10:30:46 <span class="log-allow">ALLOW</span> UDP 192.168.1.100 8.8.8.8 55555 53</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('windows')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('config-cli')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Configuration CLI (WSL) -->
+        <section class="content-section" id="config-cli">
+            <div class="section-header">
+                <h1><i class="fas fa-terminal"></i> Configuration depuis WSL</h1>
+            </div>
+
+            <div class="card highlight-card">
+                <h3><i class="fab fa-linux"></i> Principe : Appeler les commandes Windows depuis WSL</h3>
+                <p>Depuis WSL, nous pouvons appeler directement les exécutables Windows :</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Bash (WSL)</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <pre><code class="language-bash"># Appeler PowerShell
+powershell.exe -Command "Get-NetFirewallProfile"
+
+# Appeler netsh
+netsh.exe advfirewall show allprofiles
+
+# Appeler cmd
+cmd.exe /c "echo Bonjour depuis Windows"</code></pre>
+                </div>
+                <div class="alert alert-info" style="margin-top: 1rem;">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Note :</strong> L'extension <code>.exe</code> est nécessaire dans WSL pour appeler les programmes Windows.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-code"></i> Script utilitaire : firewall_utils.sh</h3>
+                <p>Ce script fournit des fonctions bash pratiques pour gérer le pare-feu Windows depuis WSL.</p>
+                <div class="code-block expandable">
+                    <div class="code-header">
+                        <span>firewall_utils.sh</span>
+                        <div>
+                            <button class="expand-btn" onclick="toggleCodeExpand(this)">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <pre><code class="language-bash">#!/bin/bash
+# Fichier: firewall_utils.sh
+# Description: Fonctions utilitaires pour gérer le pare-feu Windows depuis WSL
+# Usage: source firewall_utils.sh
+
+# Couleurs
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+# Obtenir l'IP Windows depuis WSL
+get_windows_ip() {
+    grep nameserver /etc/resolv.conf | awk '{print $2}'
+}
+
+# Afficher l'état du pare-feu
+fw_status() {
+    echo -e "${YELLOW}=== État du pare-feu Windows ===${NC}"
+    powershell.exe -Command "Get-NetFirewallProfile | Format-Table Name, Enabled"
+}
+
+# Lister les règles entrantes actives
+fw_list_inbound() {
+    echo -e "${YELLOW}=== Règles entrantes actives ===${NC}"
+    powershell.exe -Command "Get-NetFirewallRule -Direction Inbound -Enabled True | Select-Object Name, DisplayName, Action | Format-Table"
+}
+
+# Lister les règles sortantes actives
+fw_list_outbound() {
+    echo -e "${YELLOW}=== Règles sortantes actives ===${NC}"
+    powershell.exe -Command "Get-NetFirewallRule -Direction Outbound -Enabled True | Select-Object Name, DisplayName, Action | Format-Table"
+}
+
+# Bloquer un port
+fw_block_port() {
+    local port=$1
+    local protocol=${2:-TCP}
+    local name=${3:-"WSL_Block_Port_$port"}
+    
+    echo -e "${YELLOW}Blocage du port $port/$protocol...${NC}"
+    powershell.exe -Command "New-NetFirewallRule -DisplayName '$name' -Direction Inbound -LocalPort $port -Protocol $protocol -Action Block"
+    echo -e "${GREEN}Port $port bloqué.${NC}"
+}
+
+# Autoriser un port
+fw_allow_port() {
+    local port=$1
+    local protocol=${2:-TCP}
+    local name=${3:-"WSL_Allow_Port_$port"}
+    
+    echo -e "${YELLOW}Autorisation du port $port/$protocol...${NC}"
+    powershell.exe -Command "New-NetFirewallRule -DisplayName '$name' -Direction Inbound -LocalPort $port -Protocol $protocol -Action Allow"
+    echo -e "${GREEN}Port $port autorisé.${NC}"
+}
+
+# Bloquer une adresse IP
+fw_block_ip() {
+    local ip=$1
+    local name=${2:-"WSL_Block_IP_$ip"}
+    
+    echo -e "${YELLOW}Blocage de l'IP $ip...${NC}"
+    powershell.exe -Command "New-NetFirewallRule -DisplayName '$name' -Direction Inbound -RemoteAddress $ip -Action Block"
+    echo -e "${GREEN}IP $ip bloquée.${NC}"
+}
+
+# Bloquer le ping (ICMP Echo Request)
+fw_block_ping() {
+    echo -e "${YELLOW}Blocage du ping ICMP...${NC}"
+    powershell.exe -Command "New-NetFirewallRule -DisplayName 'WSL_Block_Ping' -Direction Inbound -Protocol ICMPv4 -IcmpType 8 -Action Block"
+    echo -e "${GREEN}Ping bloqué.${NC}"
+}
+
+# Autoriser le ping
+fw_allow_ping() {
+    echo -e "${YELLOW}Autorisation du ping ICMP...${NC}"
+    powershell.exe -Command "Remove-NetFirewallRule -DisplayName 'WSL_Block_Ping' -ErrorAction SilentlyContinue"
+    echo -e "${GREEN}Ping autorisé.${NC}"
+}
+
+# Supprimer une règle
+fw_delete_rule() {
+    local name=$1
+    echo -e "${YELLOW}Suppression de la règle '$name'...${NC}"
+    powershell.exe -Command "Remove-NetFirewallRule -DisplayName '$name'"
+    echo -e "${GREEN}Règle supprimée.${NC}"
+}
+
+# Rechercher une règle par nom
+fw_search() {
+    local pattern=$1
+    echo -e "${YELLOW}=== Recherche: *$pattern* ===${NC}"
+    powershell.exe -Command "Get-NetFirewallRule | Where-Object {\$_.DisplayName -like '*$pattern*'} | Select-Object DisplayName, Enabled, Action | Format-Table"
+}
+
+# Nettoyer toutes les règles créées par ce script
+fw_cleanup() {
+    echo -e "${YELLOW}Suppression des règles WSL_*...${NC}"
+    powershell.exe -Command "Get-NetFirewallRule | Where-Object {\$_.DisplayName -like 'WSL_*'} | Remove-NetFirewallRule"
+    echo -e "${GREEN}Nettoyage terminé.${NC}"
+}
+
+# Afficher l'aide
+fw_help() {
+    echo -e "${YELLOW}=== Fonctions disponibles ===${NC}"
+    echo "fw_status            - Afficher l'état du pare-feu"
+    echo "fw_list_inbound      - Lister les règles entrantes"
+    echo "fw_list_outbound     - Lister les règles sortantes"
+    echo "fw_block_port <port> - Bloquer un port"
+    echo "fw_allow_port <port> - Autoriser un port"
+    echo "fw_block_ip <ip>     - Bloquer une adresse IP"
+    echo "fw_block_ping        - Bloquer le ping"
+    echo "fw_allow_ping        - Autoriser le ping"
+    echo "fw_delete_rule <nom> - Supprimer une règle"
+    echo "fw_search <pattern>  - Rechercher une règle"
+    echo "fw_cleanup           - Supprimer les règles WSL_*"
+}
+
+echo -e "${GREEN}firewall_utils.sh chargé. Tapez 'fw_help' pour l'aide.${NC}"</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-play-circle"></i> Utilisation des fonctions</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Bash (WSL)</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <pre><code class="language-bash"># 1. Charger les fonctions
+source firewall_utils.sh
+
+# 2. Voir l'état du pare-feu
+fw_status
+
+# 3. Lister les règles entrantes
+fw_list_inbound
+
+# 4. Bloquer le port Telnet (23)
+fw_block_port 23 TCP "Bloquer_Telnet"
+
+# 5. Bloquer le ping
+fw_block_ping
+
+# 6. Rechercher une règle
+fw_search "Chrome"
+
+# 7. Nettoyer les règles de test
+fw_cleanup</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-map-marker-alt"></i> Obtenir l'adresse IP de Windows depuis WSL</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Bash (WSL)</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <pre><code class="language-bash"># Méthode 1: Via /etc/resolv.conf (recommandé)
+WINDOWS_IP=$(grep nameserver /etc/resolv.conf | awk '{print $2}')
+echo "IP Windows: $WINDOWS_IP"
+
+# Méthode 2: Via la route par défaut
+ip route | grep default | awk '{print $3}'
+
+# Méthode 3: Via ipconfig de Windows
+powershell.exe -Command "(Get-NetIPAddress -AddressFamily IPv4 | Where-Object {\$_.InterfaceAlias -notlike '*Loopback*'} | Select-Object -First 1).IPAddress"</code></pre>
+                </div>
+            </div>
+
+            <div class="tabs-container">
+                <div class="tabs">
+                    <button class="tab active" data-tab="powershell">
+                        <i class="fas fa-terminal"></i> PowerShell (Référence)
+                    </button>
+                    <button class="tab" data-tab="netsh">
+                        <i class="fas fa-code"></i> Netsh (Référence)
+                    </button>
+                </div>
+
+                <div class="tab-content active" id="powershell-content">
+                    <div class="code-section">
+                        <h4><i class="fas fa-eye"></i> Commandes PowerShell depuis WSL</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Bash (WSL) → PowerShell</span>
+                                <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                            </div>
+                            <pre><code class="language-bash"># Voir l'état du pare-feu
+powershell.exe -Command "Get-NetFirewallProfile | Format-Table Name, Enabled"
+
+# Lister les règles entrantes actives
+powershell.exe -Command "Get-NetFirewallRule -Direction Inbound -Enabled True | Select-Object Name, DisplayName, Action | Format-Table"
+
+# Créer une règle de blocage
+powershell.exe -Command "New-NetFirewallRule -DisplayName 'Test_Bloquer_8080' -Direction Inbound -LocalPort 8080 -Protocol TCP -Action Block"
+
+# Supprimer une règle
+powershell.exe -Command "Remove-NetFirewallRule -DisplayName 'Test_Bloquer_8080'"</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="netsh-content">
+                    <div class="code-section">
+                        <h4><i class="fas fa-code"></i> Commandes Netsh depuis WSL</h4>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>Bash (WSL) → Netsh</span>
+                                <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                            </div>
+                            <pre><code class="language-bash"># Voir l'état du pare-feu
+netsh.exe advfirewall show allprofiles
+
+# Voir toutes les règles
+netsh.exe advfirewall firewall show rule name=all
+
+# Créer une règle de blocage
+netsh.exe advfirewall firewall add rule name="Test_Bloquer_8080" dir=in action=block protocol=TCP localport=8080
+
+# Supprimer une règle
+netsh.exe advfirewall firewall delete rule name="Test_Bloquer_8080"
+
+# Exporter la configuration
+netsh.exe advfirewall export "C:\\backup\\firewall-config.wfw"</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Générateur de commandes interactif -->
+            <div class="card">
+                <h3><i class="fas fa-magic"></i> Générateur de commandes WSL</h3>
+                <div class="command-generator">
+                    <div class="generator-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nom de la règle</label>
+                                <input type="text" id="genRuleName" value="WSL_MaRegle">
+                            </div>
+                            <div class="form-group">
+                                <label>Direction</label>
+                                <select id="genDirection">
+                                    <option value="Inbound">Entrant</option>
+                                    <option value="Outbound">Sortant</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Protocole</label>
+                                <select id="genProtocol">
+                                    <option value="TCP">TCP</option>
+                                    <option value="UDP">UDP</option>
+                                    <option value="ICMPv4">ICMPv4</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Port</label>
+                                <input type="number" id="genPort" value="80">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Action</label>
+                                <select id="genAction">
+                                    <option value="Block">Bloquer</option>
+                                    <option value="Allow">Autoriser</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Adresse distante (optionnel)</label>
+                                <input type="text" id="genRemoteAddr" placeholder="Ex: 192.168.1.0/24">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="generateCommand()">
+                            <i class="fas fa-cog"></i> Générer la commande
+                        </button>
+                    </div>
+                    <div class="generated-commands" id="generatedCommands">
+                        <div class="generated-cmd bash">
+                            <h5><i class="fab fa-linux"></i> Bash (WSL)</h5>
+                            <pre id="genBash"></pre>
+                            <button class="btn btn-sm" onclick="copyGeneratedCmd('bash')">
+                                <i class="fas fa-copy"></i> Copier
+                            </button>
+                        </div>
+                        <div class="generated-cmd powershell">
+                            <h5><i class="fas fa-terminal"></i> PowerShell direct</h5>
+                            <pre id="genPowershell"></pre>
+                            <button class="btn btn-sm" onclick="copyGeneratedCmd('powershell')">
+                                <i class="fas fa-copy"></i> Copier
+                            </button>
+                        </div>
+                        <div class="generated-cmd netsh">
+                            <h5><i class="fas fa-code"></i> Netsh direct</h5>
+                            <pre id="genNetsh"></pre>
+                            <button class="btn btn-sm" onclick="copyGeneratedCmd('netsh')">
+                                <i class="fas fa-copy"></i> Copier
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('config-gui')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('scripts')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Scripts de test -->
+        <section class="content-section" id="scripts">
+            <div class="section-header">
+                <h1><i class="fas fa-code"></i> Scripts Bash de test et d'analyse</h1>
+            </div>
+
+            <div class="card highlight-card">
+                <h3><i class="fab fa-linux"></i> Scripts pour WSL</h3>
+                <p>Ces scripts s'exécutent dans WSL et testent le pare-feu Windows. Ils détectent automatiquement l'adresse IP de l'hôte Windows.</p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-search"></i> Scanner de ports</h3>
+                <p>Ce script teste les ports courants pour vérifier lesquels sont ouverts ou bloqués par le pare-feu.</p>
+                <div class="code-block expandable">
+                    <div class="code-header">
+                        <span>scanner_ports.sh</span>
+                        <div>
+                            <button class="expand-btn" onclick="toggleCodeExpand(this)">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <pre><code class="language-bash">#!/bin/bash
+# Fichier: scanner_ports.sh
+# Description: Scanner de ports pour tester le pare-feu Windows
+# Usage: ./scanner_ports.sh [IP_CIBLE]
+
+# Couleurs
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Obtenir l'IP Windows si non spécifiée
+if [ -z "$1" ]; then
+    TARGET=$(grep nameserver /etc/resolv.conf | awk '{print $2}')
+    echo -e "${YELLOW}IP cible non spécifiée, utilisation de l'hôte Windows: $TARGET${NC}"
+else
+    TARGET=$1
+fi
+
+# Ports courants à tester
+declare -A PORTS=(
+    [21]="FTP"
+    [22]="SSH"
+    [23]="Telnet"
+    [25]="SMTP"
+    [53]="DNS"
+    [80]="HTTP"
+    [135]="RPC"
+    [139]="NetBIOS"
+    [443]="HTTPS"
+    [445]="SMB"
+    [3389]="RDP"
+    [5985]="WinRM-HTTP"
+    [8080]="HTTP-Alt"
+)
+
+echo -e "${CYAN}==========================================${NC}"
+echo -e "${CYAN}     Scanner de ports - Test pare-feu${NC}"
+echo -e "${CYAN}==========================================${NC}"
+echo -e "Cible: ${GREEN}$TARGET${NC}"
+echo -e "Date: $(date)"
+echo -e "${CYAN}------------------------------------------${NC}"
+
+# Compteurs
+OPEN=0
+CLOSED=0
+
+# Scanner chaque port
+for port in "${!PORTS[@]}"; do
+    service="${PORTS[$port]}"
+    
+    if nc -z -w 2 $TARGET $port 2>/dev/null; then
+        echo -e "Port ${GREEN}$port${NC}/tcp ($service): ${GREEN}OUVERT${NC}"
+        ((OPEN++))
+    else
+        echo -e "Port ${RED}$port${NC}/tcp ($service): ${RED}FERMÉ/FILTRÉ${NC}"
+        ((CLOSED++))
+    fi
+done | sort -t'/' -k1 -n
+
+echo -e "${CYAN}------------------------------------------${NC}"
+echo -e "Ports ouverts: ${GREEN}$OPEN${NC} | Fermés/Filtrés: ${RED}$CLOSED${NC}"
+echo -e "${CYAN}==========================================${NC}"</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-network-wired"></i> Test ICMP complet</h3>
+                <p>Vérifie si le pare-feu autorise les pings et teste différentes tailles de paquets.</p>
+                <div class="code-block expandable">
+                    <div class="code-header">
+                        <span>test_icmp.sh</span>
+                        <div>
+                            <button class="expand-btn" onclick="toggleCodeExpand(this)">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <pre><code class="language-bash">#!/bin/bash
+# Fichier: test_icmp.sh
+# Description: Test ICMP complet pour vérifier le pare-feu
+# Usage: ./test_icmp.sh [IP_CIBLE]
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# IP cible
+if [ -z "$1" ]; then
+    TARGET=$(grep nameserver /etc/resolv.conf | awk '{print $2}')
+else
+    TARGET=$1
+fi
+
+echo -e "${CYAN}==========================================${NC}"
+echo -e "${CYAN}     Test ICMP - Analyse du pare-feu${NC}"
+echo -e "${CYAN}==========================================${NC}"
+echo -e "Cible: ${GREEN}$TARGET${NC}"
+echo -e "${CYAN}------------------------------------------${NC}"
+
+# Test 1: Ping standard
+echo -e "\n${YELLOW}[Test 1]${NC} Ping standard (Echo Request/Reply)"
+if ping -c 4 -W 2 $TARGET; then
+    PING_RESULT="${GREEN}AUTORISÉ${NC}"
+    PING_OK=true
+else
+    PING_RESULT="${RED}BLOQUÉ${NC}"
+    PING_OK=false
+fi
+echo -e "Résultat: $PING_RESULT"
+
+# Test 2: Différentes tailles de paquets
+echo -e "\n${YELLOW}[Test 2]${NC} Test avec différentes tailles"
+for size in 56 128 512 1024 1472; do
+    echo -n "Paquet de $size octets: "
+    if ping -c 1 -W 2 -s $size $TARGET &>/dev/null; then
+        echo -e "${GREEN}OK${NC}"
+    else
+        echo -e "${RED}BLOQUÉ${NC}"
+    fi
+done
+
+# Résumé
+echo -e "\n${CYAN}==========================================${NC}"
+echo -e "ICMP Echo Request: $PING_RESULT"
+if $PING_OK; then
+    echo -e "Pour bloquer: ${YELLOW}fw_block_ping${NC}"
+else
+    echo -e "Pour autoriser: ${YELLOW}fw_allow_ping${NC}"
+fi
+echo -e "${CYAN}==========================================${NC}"</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-server"></i> Test des services Windows</h3>
+                <p>Teste les services Windows courants (SMB, RDP, WinRM, HTTP).</p>
+                <div class="code-block expandable">
+                    <div class="code-header">
+                        <span>test_services.sh</span>
+                        <div>
+                            <button class="expand-btn" onclick="toggleCodeExpand(this)">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <pre><code class="language-bash">#!/bin/bash
+# Fichier: test_services.sh
+# Description: Teste les services Windows courants
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# IP cible
+TARGET=${1:-$(grep nameserver /etc/resolv.conf | awk '{print $2}')}
+
+echo -e "${CYAN}==========================================${NC}"
+echo -e "${CYAN}   Test des services Windows${NC}"
+echo -e "${CYAN}==========================================${NC}"
+echo -e "Cible: $TARGET"
+
+# Test SMB (Port 445)
+echo -e "\n${YELLOW}[1] SMB - Partage de fichiers (Port 445)${NC}"
+if nc -z -w 3 $TARGET 445 2>/dev/null; then
+    echo -e "Port 445: ${GREEN}OUVERT${NC}"
+else
+    echo -e "Port 445: ${RED}FERMÉ/FILTRÉ${NC}"
+fi
+
+# Test RDP (Port 3389)
+echo -e "\n${YELLOW}[2] RDP - Bureau à distance (Port 3389)${NC}"
+if nc -z -w 3 $TARGET 3389 2>/dev/null; then
+    echo -e "Port 3389: ${GREEN}OUVERT${NC}"
+else
+    echo -e "Port 3389: ${RED}FERMÉ/FILTRÉ${NC}"
+fi
+
+# Test WinRM
+echo -e "\n${YELLOW}[3] WinRM - Administration à distance${NC}"
+for port in 5985 5986; do
+    if nc -z -w 3 $TARGET $port 2>/dev/null; then
+        echo -e "Port $port: ${GREEN}OUVERT${NC}"
+    else
+        echo -e "Port $port: ${RED}FERMÉ/FILTRÉ${NC}"
+    fi
+done
+
+# Test HTTP/HTTPS
+echo -e "\n${YELLOW}[4] HTTP/HTTPS - Serveur web${NC}"
+for port in 80 443 8080; do
+    if nc -z -w 3 $TARGET $port 2>/dev/null; then
+        echo -e "Port $port: ${GREEN}OUVERT${NC}"
+    else
+        echo -e "Port $port: ${RED}FERMÉ/FILTRÉ${NC}"
+    fi
+done
+
+echo -e "\n${CYAN}==========================================${NC}"</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-file-alt"></i> Audit complet avec rapport HTML</h3>
+                <p>Génère un rapport HTML complet de l'audit de sécurité.</p>
+                <div class="code-block expandable">
+                    <div class="code-header">
+                        <span>audit_securite.sh (extrait)</span>
+                        <div>
+                            <button class="expand-btn" onclick="toggleCodeExpand(this)">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <pre><code class="language-bash">#!/bin/bash
+# Fichier: audit_securite.sh
+# Description: Audit de sécurité complet avec rapport HTML
+# Usage: ./audit_securite.sh [IP_CIBLE]
+
+TARGET=${1:-$(grep nameserver /etc/resolv.conf | awk '{print $2}')}
+REPORT_FILE="audit_$(date +%Y%m%d_%H%M%S).html"
+
+echo "Audit en cours..."
+
+# Créer l'en-tête HTML
+cat > $REPORT_FILE << 'HEADER'
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport d'Audit de Sécurité</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .open { color: #27ae60; font-weight: bold; }
+        .closed { color: #e74c3c; font-weight: bold; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 12px; }
+        th { background-color: #3498db; color: white; }
+    </style>
+</head>
+<body>
+<h1>🔒 Rapport d'Audit de Sécurité</h1>
+HEADER
+
+echo "<p><strong>Cible:</strong> $TARGET</p>" >> $REPORT_FILE
+echo "<p><strong>Date:</strong> $(date)</p>" >> $REPORT_FILE
+
+# Scanner les ports et ajouter au rapport
+echo "<h2>Scan des ports</h2>" >> $REPORT_FILE
+echo "<table><tr><th>Port</th><th>Service</th><th>État</th></tr>" >> $REPORT_FILE
+
+for port in 21 22 23 80 443 445 3389; do
+    if nc -z -w 2 $TARGET $port 2>/dev/null; then
+        echo "<tr><td>$port</td><td>-</td><td class='open'>OUVERT</td></tr>" >> $REPORT_FILE
+    else
+        echo "<tr><td>$port</td><td>-</td><td class='closed'>FERMÉ</td></tr>" >> $REPORT_FILE
+    fi
+done
+
+echo "</table></body></html>" >> $REPORT_FILE
+
+echo "Rapport généré: $REPORT_FILE"
+echo "Pour ouvrir: explorer.exe $REPORT_FILE"</code></pre>
+                </div>
+            </div>
+
+            <!-- Terminal interactif simulé -->
+            <div class="card">
+                <h3><i class="fas fa-terminal"></i> Terminal WSL interactif (simulation)</h3>
+                <div class="fake-terminal">
+                    <div class="terminal-header">
+                        <span class="terminal-title">WSL - Ubuntu</span>
+                        <div class="terminal-buttons">
+                            <span class="minimize"></span>
+                            <span class="maximize"></span>
+                            <span class="close"></span>
+                        </div>
+                    </div>
+                    <div class="terminal-body" id="terminalBody">
+                        <div class="terminal-output">
+                            <p class="prompt">user@wsl:~$ <span class="typed-text">_</span></p>
+                        </div>
+                    </div>
+                    <div class="terminal-commands">
+                        <button class="cmd-btn" onclick="runFakeCommand('source firewall_utils.sh')">
+                            Charger utils
+                        </button>
+                        <button class="cmd-btn" onclick="runFakeCommand('fw_status')">
+                            fw_status
+                        </button>
+                        <button class="cmd-btn" onclick="runFakeCommand('fw_list_inbound | head -10')">
+                            Règles entrantes
+                        </button>
+                        <button class="cmd-btn" onclick="runFakeCommand('ping -c 3 $WINDOWS_IP')">
+                            Test ping
+                        </button>
+                        <button class="cmd-btn" onclick="clearTerminal()">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('config-cli')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('wireshark')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Wireshark -->
+        <section class="content-section" id="wireshark">
+            <div class="section-header">
+                <h1><i class="fas fa-network-wired"></i> Analyse avec Wireshark</h1>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-filter"></i> Filtres Wireshark essentiels</h3>
+                <div class="wireshark-filters">
+                    <div class="filter-category">
+                        <h4><i class="fas fa-map-marker-alt"></i> Par adresse IP</h4>
+                        <div class="filter-item" onclick="copyFilter('ip.addr == 192.168.1.100')">
+                            <code>ip.addr == 192.168.1.100</code>
+                            <span>Trafic vers/depuis une IP</span>
+                        </div>
+                    </div>
+                    <div class="filter-category">
+                        <h4><i class="fas fa-project-diagram"></i> Par protocole</h4>
+                        <div class="filter-item" onclick="copyFilter('tcp')">
+                            <code>tcp</code>
+                            <span>Tout le trafic TCP</span>
+                        </div>
+                        <div class="filter-item" onclick="copyFilter('udp')">
+                            <code>udp</code>
+                            <span>Tout le trafic UDP</span>
+                        </div>
+                        <div class="filter-item" onclick="copyFilter('icmp')">
+                            <code>icmp</code>
+                            <span>Tout le trafic ICMP</span>
+                        </div>
+                    </div>
+                    <div class="filter-category">
+                        <h4><i class="fas fa-plug"></i> Par port</h4>
+                        <div class="filter-item" onclick="copyFilter('tcp.port == 445')">
+                            <code>tcp.port == 445</code>
+                            <span>Trafic SMB</span>
+                        </div>
+                        <div class="filter-item" onclick="copyFilter('tcp.port == 3389')">
+                            <code>tcp.port == 3389</code>
+                            <span>Trafic RDP</span>
+                        </div>
+                        <div class="filter-item" onclick="copyFilter('tcp.port == 80 || tcp.port == 443')">
+                            <code>tcp.port == 80 || tcp.port == 443</code>
+                            <span>HTTP et HTTPS</span>
+                        </div>
+                    </div>
+                    <div class="filter-category">
+                        <h4><i class="fas fa-flag"></i> Par flags TCP</h4>
+                        <div class="filter-item" onclick="copyFilter('tcp.flags.reset == 1')">
+                            <code>tcp.flags.reset == 1</code>
+                            <span>Connexions refusées (RST)</span>
+                        </div>
+                        <div class="filter-item" onclick="copyFilter('tcp.flags.syn == 1 && tcp.flags.ack == 0')">
+                            <code>tcp.flags.syn == 1 && tcp.flags.ack == 0</code>
+                            <span>Demandes de connexion (SYN)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-exchange-alt"></i> Scénarios d'analyse</h3>
+                <div class="scenarios-container">
+                    <div class="scenario">
+                        <div class="scenario-header open">
+                            <i class="fas fa-door-open"></i>
+                            <h4>Port OUVERT</h4>
+                            <span class="scenario-badge success">Service actif, pare-feu autorise</span>
+                        </div>
+                        <div class="scenario-flow">
+                            <div class="flow-step client">Client</div>
+                            <div class="flow-arrow">→ SYN →</div>
+                            <div class="flow-step server">Serveur</div>
+                        </div>
+                        <div class="scenario-flow">
+                            <div class="flow-step client">Client</div>
+                            <div class="flow-arrow">← SYN-ACK ←</div>
+                            <div class="flow-step server">Serveur</div>
+                        </div>
+                        <div class="scenario-flow">
+                            <div class="flow-step client">Client</div>
+                            <div class="flow-arrow">→ ACK →</div>
+                            <div class="flow-step server">Serveur</div>
+                        </div>
+                        <div class="scenario-result success">
+                            <i class="fas fa-check-circle"></i> Connexion établie
+                        </div>
+                    </div>
+
+                    <div class="scenario">
+                        <div class="scenario-header closed">
+                            <i class="fas fa-door-closed"></i>
+                            <h4>Port FERMÉ</h4>
+                            <span class="scenario-badge warning">Pas de service, pare-feu autorise</span>
+                        </div>
+                        <div class="scenario-flow">
+                            <div class="flow-step client">Client</div>
+                            <div class="flow-arrow">→ SYN →</div>
+                            <div class="flow-step server">Serveur</div>
+                        </div>
+                        <div class="scenario-flow">
+                            <div class="flow-step client">Client</div>
+                            <div class="flow-arrow danger">← RST-ACK ←</div>
+                            <div class="flow-step server">Serveur</div>
+                        </div>
+                        <div class="scenario-result warning">
+                            <i class="fas fa-times-circle"></i> Connexion refusée par le système
+                        </div>
+                    </div>
+
+                    <div class="scenario">
+                        <div class="scenario-header filtered">
+                            <i class="fas fa-shield-alt"></i>
+                            <h4>Port FILTRÉ</h4>
+                            <span class="scenario-badge danger">Pare-feu bloque</span>
+                        </div>
+                        <div class="scenario-flow">
+                            <div class="flow-step client">Client</div>
+                            <div class="flow-arrow">→ SYN →</div>
+                            <div class="flow-step firewall">🔥 Pare-feu</div>
+                        </div>
+                        <div class="scenario-flow timeout">
+                            <div class="flow-step client">Client</div>
+                            <div class="flow-arrow">⏱️ Timeout...</div>
+                            <div class="flow-step firewall">🔥 DROP</div>
+                        </div>
+                        <div class="scenario-result danger">
+                            <i class="fas fa-ban"></i> Pas de réponse (timeout)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulateur TCP Handshake -->
+            <div class="card">
+                <h3><i class="fas fa-handshake"></i> Simulateur TCP Handshake</h3>
+                <div class="handshake-simulator" id="handshakeSimulator">
+                    <div class="sim-controls">
+                        <label>Scénario :</label>
+                        <select id="handshakeScenario">
+                            <option value="open">Port ouvert (connexion réussie)</option>
+                            <option value="closed">Port fermé (RST)</option>
+                            <option value="filtered">Port filtré (timeout)</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="startHandshakeSimulation()">
+                            <i class="fas fa-play"></i> Simuler
+                        </button>
+                    </div>
+                    <div class="sim-diagram">
+                        <div class="sim-node client-node">
+                            <i class="fas fa-laptop"></i>
+                            <span>Client</span>
+                        </div>
+                        <div class="sim-packets" id="simPackets">
+                            <!-- Packets will be animated here -->
+                        </div>
+                        <div class="sim-node server-node">
+                            <i class="fas fa-server"></i>
+                            <span>Serveur</span>
+                        </div>
+                    </div>
+                    <div class="sim-log" id="simLog"></div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('scripts')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('securite')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Sécurité des données -->
+        <section class="content-section" id="securite">
+            <div class="section-header">
+                <h1><i class="fas fa-shield-alt"></i> Sécurité des données</h1>
+            </div>
+
+            <div class="security-grid">
+                <div class="security-card">
+                    <div class="security-icon bitlocker">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3>BitLocker</h3>
+                    <p>Chiffrement de disque complet</p>
+                    <div class="security-features">
+                        <span><i class="fas fa-check"></i> Protection au démarrage</span>
+                        <span><i class="fas fa-check"></i> Clé de récupération</span>
+                        <span><i class="fas fa-check"></i> TPM supporté</span>
+                    </div>
+                </div>
+
+                <div class="security-card">
+                    <div class="security-icon efs">
+                        <i class="fas fa-file-lock"></i>
+                    </div>
+                    <h3>EFS</h3>
+                    <p>Chiffrement de fichiers individuels</p>
+                    <div class="security-features">
+                        <span><i class="fas fa-check"></i> Par fichier/dossier</span>
+                        <span><i class="fas fa-check"></i> Transparent</span>
+                        <span><i class="fas fa-check"></i> Certificats</span>
+                    </div>
+                </div>
+
+                <div class="security-card">
+                    <div class="security-icon ntfs">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h3>Permissions NTFS</h3>
+                    <p>Contrôle d'accès aux fichiers</p>
+                    <div class="security-features">
+                        <span><i class="fas fa-check"></i> ACL détaillées</span>
+                        <span><i class="fas fa-check"></i> Héritage</span>
+                        <span><i class="fas fa-check"></i> Audit</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-lock"></i> BitLocker - Commandes PowerShell</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>PowerShell (Admin)</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <pre><code class="language-powershell"># Vérifier le statut BitLocker
+Get-BitLockerVolume
+
+# Activer BitLocker sur le disque C:
+Enable-BitLocker -MountPoint "C:" -EncryptionMethod XtsAes256 -UsedSpaceOnly
+
+# Sauvegarder la clé de récupération
+Backup-BitLockerKeyProtector -MountPoint "C:" -KeyProtectorId $KeyProtectorId
+
+# Suspendre/Reprendre BitLocker
+Suspend-BitLocker -MountPoint "C:"
+Resume-BitLocker -MountPoint "C:"</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-key"></i> EFS - Chiffrement de fichiers</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>CMD</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <pre><code class="language-batch">:: Chiffrer un fichier
+cipher /e "C:\Documents\fichier_secret.txt"
+
+:: Chiffrer un dossier et son contenu
+cipher /e /s:"C:\Documents\Confidential"
+
+:: Déchiffrer
+cipher /d "C:\Documents\fichier_secret.txt"
+
+:: Voir le statut de chiffrement
+cipher /c "C:\Documents"
+
+:: Exporter le certificat EFS (important!)
+cipher /x "C:\Backup\efs_backup"</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-user-shield"></i> Permissions NTFS</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>PowerShell</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <pre><code class="language-powershell"># Voir les permissions d'un dossier
+Get-Acl "C:\DossierSensible" | Format-List
+
+# Voir les permissions détaillées
+(Get-Acl "C:\DossierSensible").Access | 
+    Format-Table IdentityReference, FileSystemRights, AccessControlType
+
+# Ajouter une permission
+$acl = Get-Acl "C:\DossierSensible"
+$permission = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "DOMAIN\Utilisateur",
+    "ReadAndExecute",
+    "ContainerInherit,ObjectInherit",
+    "None",
+    "Allow"
+)
+$acl.AddAccessRule($permission)
+Set-Acl "C:\DossierSensible" $acl</code></pre>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('wireshark')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('tp')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Travaux pratiques -->
+        <section class="content-section" id="tp">
+            <div class="section-header">
+                <h1><i class="fas fa-flask"></i> Travaux pratiques</h1>
+            </div>
+
+            <div class="tp-list">
+                <div class="tp-card" onclick="toggleTP('tp1')">
+                    <div class="tp-header">
+                        <div class="tp-number">TP 1</div>
+                        <div class="tp-info">
+                            <h3>Configuration du pare-feu depuis WSL</h3>
+                            <span class="tp-duration"><i class="fas fa-clock"></i> 30 minutes</span>
+                        </div>
+                        <i class="fas fa-chevron-down tp-toggle"></i>
+                    </div>
+                    <div class="tp-content" id="tp1">
+                        <div class="tp-objective">
+                            <h4><i class="fas fa-bullseye"></i> Objectif</h4>
+                            <p>Configurer le pare-feu Windows en utilisant les scripts Bash depuis WSL.</p>
+                        </div>
+                        
+                        <div class="tp-steps">
+                            <h4><i class="fas fa-list-ol"></i> Partie A : Préparation</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># 1. Télécharger et charger les utilitaires
+source firewall_utils.sh
+
+# 2. Vérifier l'état actuel
+fw_status
+
+# 3. Lister les règles existantes
+fw_list_inbound | head -30</code></pre>
+                            </div>
+
+                            <h4><i class="fas fa-code"></i> Partie B : Création de règles</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># 1. Bloquer le port Telnet (23)
+fw_block_port 23 TCP "TP1_Bloquer_Telnet"
+
+# 2. Bloquer le ping depuis l'extérieur
+fw_block_ping
+
+# 3. Autoriser le port 8080 pour un serveur de test
+fw_allow_port 8080 TCP "TP1_Autoriser_8080"
+
+# 4. Vérifier les règles créées
+fw_search "TP1"</code></pre>
+                            </div>
+
+                            <h4><i class="fas fa-vial"></i> Partie C : Test des règles</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># Obtenir l'IP Windows
+WINDOWS_IP=$(grep nameserver /etc/resolv.conf | awk '{print $2}')
+
+# Tester le ping (devrait échouer)
+ping -c 3 $WINDOWS_IP
+
+# Tester le port 23 (devrait échouer)
+nc -v -w 3 $WINDOWS_IP 23
+
+# Tester le port 8080 (devrait réussir si un service écoute)
+nc -v -w 3 $WINDOWS_IP 8080</code></pre>
+                            </div>
+
+                            <h4><i class="fas fa-broom"></i> Partie D : Nettoyage</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># Supprimer les règles de test
+fw_delete_rule "TP1_Bloquer_Telnet"
+fw_delete_rule "TP1_Autoriser_8080"
+fw_delete_rule "WSL_Block_Ping"
+
+# Vérifier
+fw_search "TP1"</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tp-questions">
+                            <h4><i class="fas fa-question-circle"></i> Questions</h4>
+                            <div class="question-item">
+                                <p>1. Quelle est la différence entre un port filtré et un port fermé ?</p>
+                                <button class="btn btn-sm" onclick="toggleAnswer('tp1q1')">Voir la réponse</button>
+                                <div class="answer" id="tp1q1">
+                                    <p>Un port <strong>filtré</strong> ne répond pas du tout (le pare-feu bloque silencieusement). Un port <strong>fermé</strong> répond avec un RST-ACK (aucun service n'écoute, mais le système répond).</p>
+                                </div>
+                            </div>
+                            <div class="question-item">
+                                <p>2. Pourquoi est-il important de bloquer le port 23 (Telnet) ?</p>
+                                <button class="btn btn-sm" onclick="toggleAnswer('tp1q2')">Voir la réponse</button>
+                                <div class="answer" id="tp1q2">
+                                    <p>Telnet transmet les données en <strong>clair</strong> (non chiffré), y compris les mots de passe. Un attaquant peut intercepter ces informations avec un simple sniffer réseau.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tp-card" onclick="toggleTP('tp2')">
+                    <div class="tp-header">
+                        <div class="tp-number">TP 2</div>
+                        <div class="tp-info">
+                            <h3>Analyse du trafic avec Wireshark</h3>
+                            <span class="tp-duration"><i class="fas fa-clock"></i> 45 minutes</span>
+                        </div>
+                        <i class="fas fa-chevron-down tp-toggle"></i>
+                    </div>
+                    <div class="tp-content" id="tp2">
+                        <div class="tp-objective">
+                            <h4><i class="fas fa-bullseye"></i> Objectif</h4>
+                            <p>Utiliser Wireshark pour observer le comportement du pare-feu.</p>
+                        </div>
+
+                        <div class="tp-steps">
+                            <h4><i class="fas fa-list-ol"></i> Partie A : Préparation</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># Créer une règle de blocage pour le test
+source firewall_utils.sh
+fw_block_port 9999 TCP "TP2_Test_Block"
+
+# Démarrer un serveur sur le port 8888 (autorisé)
+# Dans un autre terminal WSL:
+python3 -m http.server 8888</code></pre>
+                            </div>
+
+                            <h4><i class="fas fa-network-wired"></i> Partie B : Capture</h4>
+                            <ol>
+                                <li>Lancez Wireshark sur Windows</li>
+                                <li>Sélectionnez l'interface vEthernet (WSL)</li>
+                                <li>Appliquez le filtre: <code>tcp</code></li>
+                            </ol>
+
+                            <h4><i class="fas fa-play"></i> Partie C : Génération de trafic</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash">WINDOWS_IP=$(grep nameserver /etc/resolv.conf | awk '{print $2}')
+
+# Test 1: Port ouvert (8888)
+echo "Test port 8888 (ouvert)..."
+nc -v -w 3 $WINDOWS_IP 8888
+
+# Test 2: Port bloqué (9999)
+echo "Test port 9999 (bloqué)..."
+nc -v -w 3 $WINDOWS_IP 9999
+
+# Test 3: Port fermé (7777)
+echo "Test port 7777 (fermé)..."
+nc -v -w 3 $WINDOWS_IP 7777</code></pre>
+                            </div>
+
+                            <h4><i class="fas fa-table"></i> Partie D : Tableau d'analyse</h4>
+                            <table class="styled-table">
+                                <thead>
+                                    <tr>
+                                        <th>Port</th>
+                                        <th>Paquets observés</th>
+                                        <th>Réponse</th>
+                                        <th>Conclusion</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>8888</td>
+                                        <td>SYN → SYN-ACK → ACK</td>
+                                        <td><span class="badge success">Connexion</span></td>
+                                        <td>Port ouvert</td>
+                                    </tr>
+                                    <tr>
+                                        <td>9999</td>
+                                        <td>SYN → (timeout)</td>
+                                        <td><span class="badge danger">Aucune</span></td>
+                                        <td>Port filtré</td>
+                                    </tr>
+                                    <tr>
+                                        <td>7777</td>
+                                        <td>SYN → RST-ACK</td>
+                                        <td><span class="badge warning">Reset</span></td>
+                                        <td>Port fermé</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <h4><i class="fas fa-broom"></i> Partie E : Nettoyage</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash">fw_delete_rule "TP2_Test_Block"</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tp-card" onclick="toggleTP('tp3')">
+                    <div class="tp-header">
+                        <div class="tp-number">TP 3</div>
+                        <div class="tp-info">
+                            <h3>Script d'audit complet</h3>
+                            <span class="tp-duration"><i class="fas fa-clock"></i> 60 minutes</span>
+                        </div>
+                        <i class="fas fa-chevron-down tp-toggle"></i>
+                    </div>
+                    <div class="tp-content" id="tp3">
+                        <div class="tp-objective">
+                            <h4><i class="fas fa-bullseye"></i> Objectif</h4>
+                            <p>Créer un script d'audit personnalisé.</p>
+                        </div>
+
+                        <div class="tp-challenge">
+                            <h4><i class="fas fa-trophy"></i> Exercice</h4>
+                            <p>Complétez le script suivant :</p>
+                            <div class="code-block">
+                                <pre><code class="language-bash">#!/bin/bash
+# Fichier: tp3_mon_audit.sh
+# Votre script d'audit personnalisé
+
+# TODO 1: Définir les couleurs
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+# TODO 2: Obtenir l'IP Windows automatiquement
+WINDOWS_IP="???"  # Complétez cette ligne
+
+# TODO 3: Créer une fonction qui teste si un port est ouvert
+test_port() {
+    local port=$1
+    # Complétez cette fonction
+    # Elle doit retourner 0 si le port est ouvert, 1 sinon
+}
+
+# TODO 4: Créer une fonction qui génère un rapport
+generate_report() {
+    echo "=== Rapport d'audit ==="
+    echo "Date: $(date)"
+    echo "Cible: $WINDOWS_IP"
+    echo ""
+    
+    # Testez les ports: 22, 80, 443, 445, 3389
+    # Affichez le résultat pour chaque port
+}
+
+# TODO 5: Appeler la fonction
+generate_report</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tp-questions">
+                            <h4><i class="fas fa-star"></i> Critères d'évaluation</h4>
+                            <ul>
+                                <li>Le script s'exécute sans erreur</li>
+                                <li>L'IP Windows est détectée automatiquement</li>
+                                <li>Les ports sont testés correctement</li>
+                                <li>Le rapport est lisible et informatif</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tp-card" onclick="toggleTP('tp4')">
+                    <div class="tp-header">
+                        <div class="tp-number">TP 4</div>
+                        <div class="tp-info">
+                            <h3>Projet - Surveillance automatisée</h3>
+                            <span class="tp-duration"><i class="fas fa-clock"></i> Devoir maison</span>
+                        </div>
+                        <i class="fas fa-chevron-down tp-toggle"></i>
+                    </div>
+                    <div class="tp-content" id="tp4">
+                        <div class="tp-objective">
+                            <h4><i class="fas fa-bullseye"></i> Objectif</h4>
+                            <p>Créer un système de surveillance réseau complet.</p>
+                        </div>
+
+                        <div class="tp-challenge">
+                            <h4><i class="fas fa-tasks"></i> Consignes</h4>
+                            <p>Créez un script <code>surveillance.sh</code> qui :</p>
+                            <ul>
+                                <li>Surveille les ports 22, 80, 443, 445, 3389 toutes les 30 secondes</li>
+                                <li>Enregistre les changements d'état dans un fichier log</li>
+                                <li>Affiche une alerte quand un port change d'état</li>
+                                <li>Génère un rapport HTML à la fin</li>
+                            </ul>
+                            
+                            <h4 class="mt-4"><i class="fas fa-gift"></i> Bonus</h4>
+                            <ul>
+                                <li>Ajoutez un mode "daemon" qui s'exécute en arrière-plan</li>
+                                <li>Envoyez une notification avec <code>notify-send</code></li>
+                            </ul>
+
+                            <h4 class="mt-4"><i class="fas fa-file-alt"></i> Livrable</h4>
+                            <p>Le script + un rapport d'exécution de 10 minutes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('securite')">
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                <button class="btn btn-primary" onclick="goToSection('quiz')">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Quiz final -->
+        <section class="content-section" id="quiz">
+            <div class="section-header">
+                <h1><i class="fas fa-question-circle"></i> Quiz final</h1>
+            </div>
+
+            <div class="quiz-container" id="quizContainer">
+                <div class="quiz-progress">
+                    <div class="quiz-progress-bar" id="quizProgressBar"></div>
+                    <span id="quizProgressText">Question 1/10</span>
+                </div>
+
+                <div class="quiz-questions" id="quizQuestions">
+                    <!-- Questions will be loaded by JavaScript -->
+                </div>
+
+                <div class="quiz-navigation">
+                    <button class="btn btn-secondary" id="quizPrevBtn" onclick="prevQuestion()" disabled>
+                        <i class="fas fa-arrow-left"></i> Précédent
+                    </button>
+                    <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuestion()">
+                        Suivant <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="quiz-results" id="quizResults" style="display: none;">
+                <div class="results-card">
+                    <div class="results-score" id="resultsScore">
+                        <i class="fas fa-trophy"></i>
+                        <span class="score-value">0</span>
+                        <span class="score-total">/10</span>
+                    </div>
+                    <div class="results-message" id="resultsMessage"></div>
+                    <div class="results-details" id="resultsDetails"></div>
+                    <button class="btn btn-primary" onclick="restartQuiz()">
+                        <i class="fas fa-redo"></i> Recommencer le quiz
+                    </button>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToSection('tp')">
+                    <i class="fas fa-arrow-left"></i> Retour aux TP
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Copié !</span>
+    </div>
+
+    <!-- Modal pour les détails -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
